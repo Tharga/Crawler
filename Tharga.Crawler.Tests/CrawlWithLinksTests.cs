@@ -35,4 +35,38 @@ public class CrawlWithLinksTests
             }
         }
     }
+
+    [Fact]
+    public async Task Links_are_followed_when_the_start_page_redirects_to_another_host_on_the_same_domain()
+    {
+        //Arrange
+        var downloader = new FakeSiteDownloader()
+            .Add("http://example.com/", "<a href='/a'>a</a>", redirects: ["http://www.example.com/"])
+            .Add("http://www.example.com/a", "no links");
+        var sut = new Crawler(new MemoryScheduler(new UriService()), new BasicPageProcessor(), downloader);
+
+        //Act
+        var result = await sut.StartAsync(new Uri("http://example.com/"), new CrawlerOptions { NumberOfProcessors = 1 }, CancellationToken.None).WaitAsync(TestTimeout);
+
+        //Assert
+        result.Pages.Select(x => x.RequestUri).Should().BeEquivalentTo([new Uri("http://example.com/"), new Uri("http://www.example.com/a")]);
+    }
+
+    [Fact]
+    public async Task Links_to_a_foreign_host_are_still_skipped_after_a_redirect_on_the_same_domain()
+    {
+        //Arrange
+        var downloader = new FakeSiteDownloader()
+            .Add("http://example.com/", "<a href='/a'>a</a><a href='http://other.org/x'>x</a><a href='http://evil.example.com/y'>y</a>", redirects: ["http://www.example.com/"])
+            .Add("http://www.example.com/a", "no links")
+            .Add("http://other.org/x", "no links")
+            .Add("http://evil.example.com/y", "no links");
+        var sut = new Crawler(new MemoryScheduler(new UriService()), new BasicPageProcessor(), downloader);
+
+        //Act
+        var result = await sut.StartAsync(new Uri("http://example.com/"), new CrawlerOptions { NumberOfProcessors = 1 }, CancellationToken.None).WaitAsync(TestTimeout);
+
+        //Assert
+        result.Pages.Select(x => x.RequestUri).Should().BeEquivalentTo([new Uri("http://example.com/"), new Uri("http://www.example.com/a")]);
+    }
 }

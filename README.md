@@ -253,7 +253,7 @@ Manages the crawl queue and tracks what has been crawled. Override this to persi
 
 Provides URI filtering and mutation. Called by the scheduler before enqueuing a URI.
 
-- `ShouldEnqueueAsync(Uri parentUri, Uri uri)` — return `false` to skip a URI
+- `ShouldEnqueueAsync(Uri parentUri, Uri uri)` — return `false` to skip a URI. `parentUri` is the final address (after redirects) of the page the link was found on, or `null` for a starting URI
 - `MutateUriAsync(Uri uri)` — transform a URI before it is enqueued (e.g., strip query parameters)
 
 By default, the crawler stays on the same domain as the starting URI.
