@@ -47,7 +47,7 @@ public class HttpClientDownloader : IDownloader
 
             sw.Stop();
 
-            var contentType = new ContentType(result.Response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream");
+            var contentType = CreateContentType(result.Response.Content.Headers.ContentType);
             var title = GetTitle(content, contentType);
 
             return new CrawlContent
@@ -89,6 +89,21 @@ public class HttpClientDownloader : IDownloader
         finally
         {
             result.Response?.Dispose();
+        }
+    }
+
+    internal static ContentType CreateContentType(System.Net.Http.Headers.MediaTypeHeaderValue header)
+    {
+        if (header == null) return new ContentType("application/octet-stream");
+
+        // The full header value is used so that parameters such as charset survive.
+        try
+        {
+            return new ContentType(header.ToString());
+        }
+        catch (FormatException)
+        {
+            return new ContentType(header.MediaType ?? "application/octet-stream");
         }
     }
 
