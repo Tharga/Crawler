@@ -136,7 +136,7 @@ public class Crawler : ICrawler
 
                     if (result.StatusCode == 0)
                     {
-                        _logger?.LogWarning("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. Giving up after {retryCount} retries. {message}", crawlerNo, result.RequestUri, result.StatusCode, result.RetryCount, result.Message);
+                        _logger?.LogWarning("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. Giving up after {retryCount} retries. {message}", crawlerNo, result.RequestUri, result.StatusCode, result.RetryCount, result.Message ?? "");
                         OnPageFailed(result);
                         scope.Commit(result);
                         continue;
@@ -151,12 +151,12 @@ public class Crawler : ICrawler
                             {
                                 if (result.RetryCount < (options.DownloadOptions?.RetryCount ?? 0))
                                 {
-                                    _logger?.LogInformation("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. Retry no {retryCount}. {message}", crawlerNo, result.RequestUri, result.StatusCode, scope.ToCrawl.RetryCount, result.Message);
+                                    _logger?.LogInformation("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. Retry no {retryCount}. {message}", crawlerNo, result.RequestUri, result.StatusCode, scope.ToCrawl.RetryCount, result.Message ?? "");
                                     scope.Retry();
                                 }
                                 else
                                 {
-                                    _logger?.LogWarning("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. Giving up after {retryCount} retries. {message}", crawlerNo, result.RequestUri, result.StatusCode, result.RetryCount, result.Message);
+                                    _logger?.LogWarning("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. Giving up after {retryCount} retries. {message}", crawlerNo, result.RequestUri, result.StatusCode, result.RetryCount, result.Message ?? "");
                                     OnPageFailed(result);
                                     scope.Commit(result);
                                 }
@@ -166,7 +166,7 @@ public class Crawler : ICrawler
                             case ResponseCodeCategory.Redirection:
                             case ResponseCodeCategory.Information:
                             case ResponseCodeCategory.ClientError:
-                                _logger?.LogWarning("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. {message}", crawlerNo, result.RequestUri, (HttpStatusCode)result.StatusCode, result.Message);
+                                _logger?.LogWarning("Crawler {crawlerNo} failed to process {uri} with status code {statusCode}. {message}", crawlerNo, result.RequestUri, (HttpStatusCode)result.StatusCode, result.Message ?? "");
                                 OnPageFailed(result);
                                 scope.Commit(result);
                                 break;

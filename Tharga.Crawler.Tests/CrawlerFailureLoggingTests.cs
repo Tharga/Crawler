@@ -56,12 +56,15 @@ public class CrawlerFailureLoggingTests
         attempts.Should().OnlyContain(x => x.Message.Contains(Reason));
     }
 
-    [Fact]
-    public async Task Page_that_fails_without_a_message_is_still_logged()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(404)]
+    [InlineData(500)]
+    public async Task Page_that_fails_without_a_message_is_logged_with_an_empty_message(int statusCode)
     {
         //Arrange
         var logger = new RecordingLogger();
-        var sut = new Crawler(new MemoryScheduler(new UriService()), NoLinksPageProcessor(), new StatusDownloader(FailingPage, 0, null), logger);
+        var sut = new Crawler(new MemoryScheduler(new UriService()), NoLinksPageProcessor(), new StatusDownloader(FailingPage, statusCode, null), logger);
         using var cts = new CancellationTokenSource(TestTimeout * 2);
 
         //Act
@@ -69,6 +72,7 @@ public class CrawlerFailureLoggingTests
 
         //Assert
         logger.Entries.Should().ContainSingle(x => x.Level == LogLevel.Warning && x.Message.Contains(FailingPage.AbsoluteUri));
+        logger.Entries.Should().NotContain(x => x.Message.Contains("(null)"));
     }
 
     private static IPageProcessor NoLinksPageProcessor()
