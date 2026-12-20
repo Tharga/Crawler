@@ -11,6 +11,8 @@ namespace Tharga.Crawler.Downloader;
 
 public class HttpClientDownloader : IDownloader
 {
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(100);
+
     private readonly ILogger<HttpClientDownloader> _logger;
 
     public HttpClientDownloader(ILogger<HttpClientDownloader> logger = null)
@@ -38,7 +40,7 @@ public class HttpClientDownloader : IDownloader
                 //httpClient.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US,en;q=0.5");
                 //httpClient.DefaultRequestHeaders.Referrer = new Uri("https://www.google.com");
             }
-            httpClient.Timeout = downloadOptions?.Timeout ?? TimeSpan.FromSeconds(100);
+            httpClient.Timeout = downloadOptions?.Timeout ?? DefaultTimeout;
 
             sw.Start();
 

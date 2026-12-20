@@ -150,7 +150,7 @@ There are several [options](Tharga.Crawler/CrawlerOptions.cs) that can be config
 | Option | Default | Description |
 |---|---|---|
 | `RetryCount` | 3 | Number of retries for HTTP 5xx errors |
-| `Timeout` | No limit | Timeout per individual page download. A download that times out counts as a failed download (status code 599) and is retried like an HTTP 5xx error. |
+| `Timeout` | 100 seconds | Timeout per individual page download, the `HttpClient` default. A download that times out counts as a failed download (status code 599) and is retried like an HTTP 5xx error. |
 | `UserAgent` | `UserAgentLibrary.Chrome` | User agent string sent with requests |
 
 ### SchedulerOptions
