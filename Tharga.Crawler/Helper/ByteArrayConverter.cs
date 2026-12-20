@@ -29,7 +29,7 @@ public static class ByteArrayConverter
             {
                 try
                 {
-                    encoding = Encoding.GetEncoding(contentType.CharSet);
+                    encoding = GetEncoding(contentType.CharSet);
                 }
                 catch (ArgumentException)
                 {
@@ -56,5 +56,19 @@ public static class ByteArrayConverter
 
         logger?.LogWarning("Unsupported content type: {contentType}", contentType.MediaType);
         return null;
+    }
+
+    private static Encoding GetEncoding(string charset)
+    {
+        try
+        {
+            return Encoding.GetEncoding(charset);
+        }
+        catch (ArgumentException)
+        {
+            // Code page encodings such as windows-1252 are not built in. The provider instance is used
+            // directly, so no process-wide registration is needed. It returns null for unknown names.
+            return CodePagesEncodingProvider.Instance.GetEncoding(charset) ?? throw new ArgumentException($"Unknown charset '{charset}'.", nameof(charset));
+        }
     }
 }

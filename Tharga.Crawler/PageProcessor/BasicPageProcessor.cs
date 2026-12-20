@@ -53,7 +53,7 @@ public class BasicPageProcessor : IPageProcessor
                 yield return new ToCrawl
                 {
                     RequestUri = UriHelper.TrimFragment(absoluteUri),
-                    Parent = page,
+                    Parent = page.RemoveContent(),
                     RetryCount = 0
                 };
             }

@@ -36,7 +36,7 @@ public class MemoryScheduler : IScheduler
 
         foreach (var toCrawl in items)
         {
-            if (!await _uriService.ShouldEnqueueAsync(toCrawl.Parent?.RequestUri, toCrawl.RequestUri)) continue;
+            if (!await _uriService.ShouldEnqueueAsync(toCrawl.Parent?.FinalUri, toCrawl.RequestUri)) continue;
 
             if (_schedule.Count >= options?.MaxQueueCount)
             {

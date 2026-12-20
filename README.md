@@ -150,7 +150,7 @@ There are several [options](Tharga.Crawler/CrawlerOptions.cs) that can be config
 | Option | Default | Description |
 |---|---|---|
 | `RetryCount` | 3 | Number of retries for HTTP 5xx errors |
-| `Timeout` | No limit | Timeout per individual page download. A download that times out counts as a failed download (status code 599) and is retried like an HTTP 5xx error. |
+| `Timeout` | 100 seconds | Timeout per individual page download, the `HttpClient` default. A download that times out counts as a failed download (status code 599) and is retried like an HTTP 5xx error. |
 | `UserAgent` | `UserAgentLibrary.Chrome` | User agent string sent with requests |
 
 ### SchedulerOptions
@@ -253,7 +253,7 @@ Manages the crawl queue and tracks what has been crawled. Override this to persi
 
 Provides URI filtering and mutation. Called by the scheduler before enqueuing a URI.
 
-- `ShouldEnqueueAsync(Uri parentUri, Uri uri)` — return `false` to skip a URI
+- `ShouldEnqueueAsync(Uri parentUri, Uri uri)` — return `false` to skip a URI. `parentUri` is the final address (after redirects) of the page the link was found on, or `null` for a starting URI
 - `MutateUriAsync(Uri uri)` — transform a URI before it is enqueued (e.g., strip query parameters)
 
 By default, the crawler stays on the same domain as the starting URI.
